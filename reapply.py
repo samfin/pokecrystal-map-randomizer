@@ -51,11 +51,15 @@ def main():
         spans += [(bg + i * BG, bg + i * BG + 2) for i in range(nbg)]
         spans += [(obj + i * OBJ + 1, obj + i * OBJ + 3) for i in range(nobj)]
         wa, nw = warps_at(ours, sym[n + '_MapEvents'])
-        spans += [(wa + i * WARP, wa + i * WARP + 3) for i in range(nw)]
+        # a warp's coordinates are one unit and its destination another: the destination comes
+        # back only if we changed it (Saffron Gym's re-paired pads), so a warp randomizer's
+        # destinations stay on warps we only moved
+        spans += [(wa + i * WARP, wa + i * WARP + 2) for i in range(nw)]
+        spans += [(wa + i * WARP + 2, wa + i * WARP + 3) for i in range(nw)]
         # restore only bytes the map randomizer changed (ours differs from vanilla); edits the
         # later randomizers make elsewhere (e.g. patches of their own) stay
-        # each span is one unit (an event's coordinates, a warp's coordinates and destination,
-        # the block data): if we changed any byte of it, all of it comes back. Byte by byte, a
+        # each span is one unit (an event's coordinates, a warp's coordinates, a warp's
+        # destination, the block data): if we changed any byte of it, all of it comes back. Byte by byte, a
         # coordinate we happened to leave at its vanilla value kept the Item Randomizer's
         # (Route 32's hidden Great Ball: its x moved by the Item Randomizer, its y by us)
         k = 0

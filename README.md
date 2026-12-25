@@ -495,8 +495,11 @@ are re-paired, never two pads of one room, scoring pad hops from the entrance ro
 (test21: 7, vanilla 4), trainer rooms off the quickest way, and no more one-pad dead-end rooms than
 vanilla. The movement model does not follow warps within a map (each pad's requirement row covers
 only its own room), so every room being reachable is guaranteed by the generator and checked again
-by the readback (`pad_rooms_ok`). Warp destinations within a map are now written by patch_map and
-restored by reapply.py like coordinates. Viridian uses the gym designer.
+by the readback (`pad_rooms_ok`). Warp destinations within a map are written by patch_map and restored
+by reapply.py only where the generator changed them (Saffron's pads); every other warp destination
+is left as the ROM has it, so a warp randomizer's shuffle survives (the coordinates of a moved warp
+are written, its destination is not). Each map keeps its warp-to-warp requirements exactly, so a
+warp randomizer's logic still holds. Viridian uses the gym designer.
 
 Kept vanilla: Cerulean (the Rocket scene, swimmers in the pool), Seafoam (tiny cave), Vermilion (the
 trash-can puzzle locks most of it), Olivine (Jasmine's dais and carpet are its only full-floor

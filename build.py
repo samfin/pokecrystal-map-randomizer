@@ -121,7 +121,7 @@ def patch_mode(a):
         stale = []
         if stale:
             print(f'base ROM does not match the romhack source ({", ".join(stale[:5])}...): rebuild it'); return 2
-        for m2 in maps.values(): patch_map(rom, sym, m2)
+        for m2 in maps.values(): patch_map(rom, sym, m2, d0.maps[m2.name])
         from maprando.checks.ship import patch_spins
         k = patch_spins(rom, sym, d0)
         print(f'S.S. Aqua: {k} standing trainers now spin (no forced battles on the ship)')

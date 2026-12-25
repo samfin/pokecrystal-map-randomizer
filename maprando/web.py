@@ -92,7 +92,7 @@ def finish(bundle: bytes, rom: bytes, results: dict[str, bytes]) -> bytes:
     out = bytearray(rom)
     for name in ALL_MAPS:
         data = results.get(name)
-        if data: patch_map(out, sym, pickle.loads(bytes(data)))
+        if data: patch_map(out, sym, pickle.loads(bytes(data)), disasm.maps[name])
     patch_spins(out, sym, disasm)
     fix_checksum(out)
     return bytes(out)

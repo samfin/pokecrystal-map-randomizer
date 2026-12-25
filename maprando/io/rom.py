@@ -37,18 +37,20 @@ def warps_at(rom, at):
     """offset and count of the warp_event array inside a MapEvents structure."""
     return at + 3, rom[at + 2]
 
-def patch_map(rom: bytearray, sym: dict[str, int], m2: MapInfo) -> None:
-    """write a generated map into a built ROM: its blocks, warp positions (and in-map warp
-    destinations), and event and object positions. The ROM must be built from the same source
-    (same event counts)."""
+def patch_map(rom: bytearray, sym: dict[str, int], m2: MapInfo, vanilla: MapInfo) -> None:
+    """write a generated map into a built ROM: its blocks, warp positions, the in-map warp
+    destinations the generator changed (vanilla: the map as the source defines it), and event and
+    object positions. Other warp destinations are left as the ROM has them, so a warp randomizer's
+    choices stay. The ROM must be built from the same source (same event counts)."""
     a = sym[m2.name + '_Blocks']
     rom[a:a + len(m2.blocks)] = m2.blocks
     wa, nw = warps_at(rom, sym[m2.name + '_MapEvents'])
     if nw != len(m2.warps): raise ValueError(f'{m2.name}: warp count in ROM does not match the source')
     for i, w in enumerate(m2.warps):
         rom[wa + i * WARP] = w.y; rom[wa + i * WARP + 1] = w.x
-        # where a warp within the map leads (Saffron Gym's pads are re-paired)
-        if w.dest_map == m2.const: rom[wa + i * WARP + 2] = int(w.dest_idx)
+        # where a warp within the map leads, only if the generator re-paired it (Saffron Gym's pads)
+        if w.dest_map == m2.const and int(w.dest_idx) != int(vanilla.warps[i].dest_idx):
+            rom[wa + i * WARP + 2] = int(w.dest_idx)
     bg, nbg, obj, nobj = events_layout(rom, sym[m2.name + '_MapEvents'])
     if nbg != len(m2.bg_events) or nobj != len(m2.objects):
         raise ValueError(f'{m2.name}: event counts in ROM do not match the source (rebuild the base ROM)')
